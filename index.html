@@ -75,13 +75,14 @@
     .app-container { min-height: 100vh; position: relative; z-index: 1; display: flex; flex-direction: column; }
     .screen { flex: 1; padding: 24px; display: flex; flex-direction: column; position: relative; }
     
-    .top-bar { position: absolute; top: 20px; right: 24px; display: flex; gap: 14px; z-index: 10; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; margin-top: 10px; position: relative; z-index: 10; }
+    .header-title { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+    
+    .header-actions { display: flex; gap: 14px; align-items: center; }
     .theme-btn { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; padding: 0; cursor: pointer; transition: all var(--anim-speed); }
     .theme-btn:hover { transform: translateY(-2px); }
     .theme-btn:active { transform: scale(0.95); }
-
-    .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; margin-top: 10px; }
-    .header-title { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+    
     .add-btn { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; cursor: pointer; transition: all var(--anim-speed); }
     .add-btn:hover { transform: scale(1.1); }
     .add-btn:active { transform: scale(0.95); }
@@ -129,21 +130,20 @@
   <div class="app-container">
 
     <div class="screen" id="scr-main">
-      <div class="top-bar">
-        <div class="theme-btn glass" id="btn-theme">
-          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="5" class="icon-stroke" stroke-width="2"/>
-            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" class="icon-stroke" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </div>
-      </div>
-      
       <div class="header-row">
         <h1 class="header-title accent-text">Заметки</h1>
-        <div class="add-btn glass-btn-primary" id="btn-add">
-          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
-            <path d="M12 5v14M5 12h14" class="icon-stroke" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+        <div class="header-actions">
+          <div class="theme-btn glass" id="btn-theme">
+            <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="5" class="icon-stroke" stroke-width="2"/>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" class="icon-stroke" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="add-btn glass-btn-primary" id="btn-add">
+            <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14M5 12h14" class="icon-stroke" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
         </div>
       </div>
 
