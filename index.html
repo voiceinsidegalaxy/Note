@@ -50,6 +50,7 @@
     html.dark .accent-text { color: #ffcc00; }
     html.dark .editor-bg { background: #000; }
     html.dark .editor-toolbar { background: rgba(28,28,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    html.dark .swipe-delete-btn { background: #ff3b30; }
 
     html.light { 
       background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 50%, #fafafa 100%); 
@@ -73,6 +74,7 @@
     html.light .accent-text { color: #e6b800; }
     html.light .editor-bg { background: #fff; }
     html.light .editor-toolbar { background: rgba(255,255,255,0.95); border-bottom: 1px solid rgba(0,0,0,0.1); }
+    html.light .swipe-delete-btn { background: #ff3b30; }
 
     .hidden { display: none !important; }
 
@@ -92,7 +94,39 @@
     .add-btn:active { transform: scale(0.95); }
 
     .notes-list { flex: 1; overflow-y: auto; padding-bottom: 40px; }
-    .note-card { padding: 20px; margin-bottom: 12px; border-radius: var(--radius-card); cursor: pointer; transition: all var(--anim-speed); }
+    
+    .note-card-wrapper {
+      position: relative;
+      margin-bottom: 12px;
+      overflow: hidden;
+      border-radius: var(--radius-card);
+    }
+    
+    .swipe-delete-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--anim-speed);
+    }
+    .swipe-delete-btn:active {
+      filter: brightness(0.9);
+    }
+    
+    .note-card { 
+      position: relative;
+      padding: 20px; 
+      border-radius: var(--radius-card); 
+      cursor: pointer; 
+      transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+      z-index: 2;
+      background: inherit;
+    }
     .note-card:hover { transform: translateY(-2px); }
     .note-card:active { transform: scale(0.98); }
     .note-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
@@ -265,11 +299,19 @@
           </svg>
         </button>
         <div class="toolbar-title">Заметка</div>
-        <button class="toolbar-btn" id="btn-save">
-          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
-            <polyline points="20 6 9 17 4 12" class="icon-stroke" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
+        <div style="display: flex; gap: 8px;">
+          <button class="toolbar-btn" id="btn-delete">
+            <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
+              <polyline points="3 6 5 6 21 6" class="icon-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" class="icon-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="toolbar-btn" id="btn-save">
+            <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
+              <polyline points="20 6 9 17 4 12" class="icon-stroke" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="editor-content">
         <input type="text" class="note-input-title" id="inp-title" placeholder="Заголовок">
@@ -342,9 +384,24 @@
       
       for (var i = 0; i < sortedNotes.length; i++) {
         var note = sortedNotes[i];
+        
+        // Wrapper for swipe
+        var wrapper = document.createElement('div');
+        wrapper.className = 'note-card-wrapper';
+        wrapper.dataset.id = note.id;
+        
+        // Delete button (behind the card)
+        var deleteBtn = document.createElement('div');
+        deleteBtn.className = 'swipe-delete-btn';
+        deleteBtn.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        deleteBtn.onclick = function(e) {
+          e.stopPropagation();
+          showDeleteModal(this.parentElement.dataset.id);
+        };
+        
+        // Card
         var card = document.createElement('div');
         card.className = 'note-card glass';
-        card.dataset.id = note.id;
         
         var title = document.createElement('div');
         title.className = 'note-title';
@@ -362,10 +419,44 @@
         card.appendChild(preview);
         card.appendChild(date);
         
-        card.onclick = function() { openNote(this.dataset.id); };
-        card.oncontextmenu = function(e) { e.preventDefault(); showDeleteModal(this.dataset.id); };
+        card.onclick = function() { openNote(this.parentElement.dataset.id); };
         
-        list.appendChild(card);
+        wrapper.appendChild(deleteBtn);
+        wrapper.appendChild(card);
+        
+        // Swipe functionality
+        var startX = 0;
+        var currentX = 0;
+        var isDragging = false;
+        
+        card.addEventListener('touchstart', function(e) {
+          startX = e.touches[0].clientX;
+          isDragging = true;
+          card.style.transition = 'none';
+        });
+        
+        card.addEventListener('touchmove', function(e) {
+          if (!isDragging) return;
+          currentX = e.touches[0].clientX;
+          var diff = startX - currentX;
+          if (diff > 0) {
+            card.style.transform = 'translateX(-' + Math.min(diff, 80) + 'px)';
+          }
+        });
+        
+        card.addEventListener('touchend', function(e) {
+          if (!isDragging) return;
+          isDragging = false;
+          card.style.transition = 'transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1)';
+          var diff = startX - currentX;
+          if (diff > 60) {
+            card.style.transform = 'translateX(-80px)';
+          } else {
+            card.style.transform = 'translateX(0)';
+          }
+        });
+        
+        list.appendChild(wrapper);
       }
     }
 
@@ -441,6 +532,11 @@
       renderNotes();
     }
 
+    function deleteCurrentNote() {
+      if (!S.currentNoteId) return;
+      showDeleteModal(S.currentNoteId);
+    }
+
     function hideDeleteModal() {
       $('modal-delete').classList.add('hidden');
       S.deleteNoteId = null;
@@ -455,8 +551,14 @@
     $('btn-add').onclick = createNote;
     $('btn-back').onclick = closeEditor;
     $('btn-save').onclick = saveNote;
+    $('btn-delete').onclick = deleteCurrentNote;
     $('btn-theme').onclick = toggleTheme;
-    $('btn-confirm-delete').onclick = deleteNote;
+    $('btn-confirm-delete').onclick = function() {
+      deleteNote();
+      if ($('scr-editor').classList.contains('active')) {
+        closeEditor();
+      }
+    };
     $('btn-cancel-delete').onclick = hideDeleteModal;
     
     $('modal-delete').onclick = function(e) { 
