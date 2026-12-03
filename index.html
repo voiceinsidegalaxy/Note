@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <link rel="apple-touch-icon" href="Note.png">
+  <link rel="icon" type="image/png" href="Note.png">
+  
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  
+  <meta name="apple-mobile-web-app-title" content="Notes">
+  <meta name="application-name" content="Notes">
+  
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  
+  <title>Notes</title>
+  
+  <script>
+    document.documentElement.className = localStorage.getItem('theme') || 'dark';
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --radius-pill: 999px; --radius-card: 24px; --anim-speed: 0.3s cubic-bezier(0.25, 0.1, 0.25, 1); }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    
+    html { touch-action: manipulation; }
+    html.dark, html.light { transition: background-color 0.5s ease, color 0.5s ease; }
+    
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; width: 100%; overflow-x: hidden; }
+
+    html.dark { background-color: #000; color: #fff; }
+    html.dark .glass { background: rgba(28,28,30,0.65); backdrop-filter: blur(25px) saturate(150%); -webkit-backdrop-filter: blur(25px) saturate(150%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1); }
+    html.dark .glass-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #fff; }
+    html.dark .glass-btn-primary { background: #ffcc00; color: #000; border: 1px solid #ffcc00; box-shadow: 0 4px 20px rgba(255,204,0,0.3); }
+    html.dark .input-glass { background: rgba(28,28,30,0.65); border: 1px solid rgba(255,255,255,0.12); color: #fff; }
+    html.dark .input-glass::placeholder { color: rgba(255,255,255,0.4); }
+    html.dark .icon-stroke { stroke: #fff; }
+    html.dark .icon-fill { fill: #fff; }
+    html.dark .note-card { border-left: 3px solid #ffcc00; }
+    html.dark .modal-overlay { background: rgba(0,0,0,0.7); }
+    html.dark .modal-content { background: rgba(28,28,30,0.95); border: 1px solid rgba(255,255,255,0.15); }
+    html.dark .modal-btn-primary { background: #ffcc00; color: #000; }
+    html.dark .modal-btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
+    html.dark .modal-btn-danger { background: rgba(255,59,48,0.8); color: #fff; }
+    html.dark .accent-text { color: #ffcc00; }
+
+    html.light { 
+      background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 50%, #fafafa 100%); 
+      color: #000; 
+    }
+    html.light::before { content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 20% 30%, rgba(255,204,0,0.1) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(255,204,0,0.08) 0%, transparent 50%); animation: float 15s ease-in-out infinite; pointer-events: none; z-index: 0; }
+    @keyframes float { 0%,100% { transform: translate(0,0) rotate(0deg); } 33% { transform: translate(30px,-30px) rotate(5deg); } 66% { transform: translate(-20px,20px) rotate(-5deg); } }
+    html.light .glass { background: rgba(255,255,255,0.55); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 8px 32px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8); }
+    html.light .glass-btn { background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); color: #000; }
+    html.light .glass-btn-primary { background: #ffcc00; color: #000; border: 1px solid #ffcc00; box-shadow: 0 4px 20px rgba(255,204,0,0.2); }
+    html.light .input-glass { background: rgba(255,255,255,0.7); border: 1px solid rgba(0,0,0,0.1); color: #000; }
+    html.light .input-glass::placeholder { color: rgba(0,0,0,0.4); }
+    html.light .icon-stroke { stroke: #000; }
+    html.light .icon-fill { fill: #000; }
+    html.light .note-card { border-left: 3px solid #ffcc00; }
+    html.light .modal-overlay { background: rgba(0,0,0,0.3); backdrop-filter: blur(5px); }
+    html.light .modal-content { background: rgba(255,255,255,0.95); border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+    html.light .modal-btn-primary { background: #ffcc00; color: #000; }
+    html.light .modal-btn-secondary { background: rgba(0,0,0,0.1); color: #000; }
+    html.light .modal-btn-danger { background: rgba(255,59,48,0.8); color: #fff; }
+    html.light .accent-text { color: #e6b800; }
+
+    .hidden { display: none !important; }
+
+    .app-container { min-height: 100vh; position: relative; z-index: 1; display: flex; flex-direction: column; }
+    .screen { flex: 1; padding: 24px; display: flex; flex-direction: column; position: relative; }
+    
+    .top-bar { position: absolute; top: 20px; right: 24px; display: flex; gap: 14px; z-index: 10; }
+    .theme-btn { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; padding: 0; cursor: pointer; transition: all var(--anim-speed); }
+    .theme-btn:hover { transform: translateY(-2px); }
+    .theme-btn:active { transform: scale(0.95); }
+
+    .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; margin-top: 10px; }
+    .header-title { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+    .add-btn { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; cursor: pointer; transition: all var(--anim-speed); }
+    .add-btn:hover { transform: scale(1.1); }
+    .add-btn:active { transform: scale(0.95); }
+
+    .notes-list { flex: 1; overflow-y: auto; padding-bottom: 40px; }
+    .note-card { padding: 20px; margin-bottom: 12px; border-radius: var(--radius-card); cursor: pointer; transition: all var(--anim-speed); }
+    .note-card:hover { transform: translateY(-2px); }
+    .note-card:active { transform: scale(0.98); }
+    .note-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+    .note-preview { font-size: 14px; opacity: 0.6; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .note-date { font-size: 12px; opacity: 0.4; margin-top: 8px; }
+
+    .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; }
+    .empty-icon { width: 80px; height: 80px; margin-bottom: 20px; opacity: 0.3; }
+    .empty-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .empty-subtitle { font-size: 14px; opacity: 0.6; }
+
+    .editor-screen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; flex-direction: column; }
+    .editor-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; }
+    .back-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; cursor: pointer; transition: all var(--anim-speed); }
+    .back-btn:hover { transform: scale(1.1); }
+    .save-btn { padding: 10px 20px; border-radius: var(--radius-pill); font-size: 16px; font-weight: 600; cursor: pointer; transition: all var(--anim-speed); border: none; }
+    .save-btn:hover { transform: translateY(-2px); }
+    
+    .editor-content { flex: 1; padding: 0 24px 24px; display: flex; flex-direction: column; }
+    .note-input-title { width: 100%; padding: 16px 0; border: none; outline: none; font-size: 28px; font-weight: 700; background: transparent; font-family: inherit; margin-bottom: 8px; }
+    .note-input-body { flex: 1; width: 100%; padding: 16px 0; border: none; outline: none; font-size: 16px; line-height: 1.6; background: transparent; font-family: inherit; resize: none; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .modal-content { border-radius: 24px; padding: 32px; text-align: center; width: 85%; max-width: 320px; }
+    .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.3px; }
+    .modal-subtitle { font-size: 14px; opacity: 0.7; margin-bottom: 24px; line-height: 1.4; }
+    .modal-buttons { display: flex; flex-direction: column; gap: 10px; }
+    .modal-btn { padding: 16px 20px; border-radius: var(--radius-pill); font-size: 16px; font-weight: 600; cursor: pointer; border: none; transition: all var(--anim-speed); font-family: inherit; width: 100%; }
+    .modal-btn:hover { transform: translateY(-2px); }
+    .modal-btn:active { transform: scale(0.96); }
+
+    .svg-icon { width: 24px; height: 24px; display: block; }
+    .svg-sm { width: 22px; height: 22px; }
+    .svg-lg { width: 32px; height: 32px; }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <div class="screen" id="scr-main">
+      <div class="top-bar">
+        <div class="theme-btn glass" id="btn-theme">
+          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="5" class="icon-stroke" stroke-width="2"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" class="icon-stroke" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      
+      <div class="header-row">
+        <h1 class="header-title accent-text">Заметки</h1>
+        <div class="add-btn glass-btn-primary" id="btn-add">
+          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
+            <path d="M12 5v14M5 12h14" class="icon-stroke" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="notes-list" id="notesList"></div>
+      
+      <div class="empty-state hidden" id="emptyState">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" class="icon-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="14 2 14 8 20 8" class="icon-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="16" y1="13" x2="8" y2="13" class="icon-stroke" stroke-width="2" stroke-linecap="round"/>
+          <line x1="16" y1="17" x2="8" y2="17" class="icon-stroke" stroke-width="2" stroke-linecap="round"/>
+          <polyline points="10 9 9 9 8 9" class="icon-stroke" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="empty-title">Нет заметок</div>
+        <div class="empty-subtitle">Нажмите + чтобы создать первую заметку</div>
+      </div>
+    </div>
+
+    <div class="editor-screen hidden" id="scr-editor">
+      <div class="editor-header glass">
+        <div class="back-btn" id="btn-back">
+          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
+            <path d="M15 18l-6-6 6-6" class="icon-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <button class="save-btn glass-btn-primary" id="btn-save">Сохранить</button>
+      </div>
+      <div class="editor-content">
+        <input type="text" class="note-input-title" id="inp-title" placeholder="Заголовок">
+        <textarea class="note-input-body" id="inp-body" placeholder="Начните писать..."></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="modal-overlay hidden" id="modal-delete">
+    <div class="modal-content">
+      <div class="modal-title">Удалить заметку?</div>
+      <div class="modal-subtitle">Это действие нельзя отменить</div>
+      <div class="modal-buttons">
+        <button class="modal-btn modal-btn-danger" id="btn-confirm-delete">Удалить</button>
+        <button class="modal-btn modal-btn-secondary" id="btn-cancel-delete">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var S = {
+      theme: localStorage.getItem('theme') || 'dark',
+      notes: JSON.parse(localStorage.getItem('notes') || '[]'),
+      currentNoteId: null,
+      deleteNoteId: null
+    };
+
+    var $ = function(id) { return document.getElementById(id); };
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    function formatDate(timestamp) {
+      var date = new Date(timestamp);
+      var now = new Date();
+      var diff = now - date;
+      
+      if (diff < 60000) return 'Только что';
+      if (diff < 3600000) return Math.floor(diff / 60000) + ' мин. назад';
+      if (diff < 86400000) return Math.floor(diff / 3600000) + ' ч. назад';
+      
+      var day = date.getDate();
+      var month = date.getMonth() + 1;
+      var year = date.getFullYear();
+      
+      if (year === now.getFullYear()) {
+        return day + '.' + (month < 10 ? '0' + month : month);
+      }
+      return day + '.' + (month < 10 ? '0' + month : month) + '.' + year;
+    }
+
+    function renderNotes() {
+      var list = $('notesList');
+      var empty = $('emptyState');
+      
+      if (S.notes.length === 0) {
+        list.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      
+      list.classList.remove('hidden');
+      empty.classList.add('hidden');
+      
+      list.innerHTML = '';
+      
+      var sortedNotes = S.notes.sort(function(a, b) { return b.updatedAt - a.updatedAt; });
+      
+      for (var i = 0; i < sortedNotes.length; i++) {
+        var note = sortedNotes[i];
+        var card = document.createElement('div');
+        card.className = 'note-card glass';
+        card.dataset.id = note.id;
+        
+        var title = document.createElement('div');
+        title.className = 'note-title';
+        title.textContent = note.title || 'Без названия';
+        
+        var preview = document.createElement('div');
+        preview.className = 'note-preview';
+        preview.textContent = note.body || 'Нет текста';
+        
+        var date = document.createElement('div');
+        date.className = 'note-date';
+        date.textContent = formatDate(note.updatedAt);
+        
+        card.appendChild(title);
+        card.appendChild(preview);
+        card.appendChild(date);
+        
+        card.onclick = function() { openNote(this.dataset.id); };
+        card.oncontextmenu = function(e) { e.preventDefault(); showDeleteModal(this.dataset.id); };
+        
+        list.appendChild(card);
+      }
+    }
+
+    function openNote(id) {
+      var note = S.notes.find(function(n) { return n.id === id; });
+      if (!note) return;
+      
+      S.currentNoteId = id;
+      $('inp-title').value = note.title;
+      $('inp-body').value = note.body;
+      $('scr-editor').classList.remove('hidden');
+    }
+
+    function createNote() {
+      S.currentNoteId = generateId();
+      $('inp-title').value = '';
+      $('inp-body').value = '';
+      $('scr-editor').classList.remove('hidden');
+    }
+
+    function saveNote() {
+      var title = $('inp-title').value.trim();
+      var body = $('inp-body').value.trim();
+      
+      if (!title && !body) {
+        closeEditor();
+        return;
+      }
+      
+      var existingIndex = S.notes.findIndex(function(n) { return n.id === S.currentNoteId; });
+      
+      var noteData = {
+        id: S.currentNoteId,
+        title: title,
+        body: body,
+        updatedAt: Date.now()
+      };
+      
+      if (existingIndex >= 0) {
+        S.notes[existingIndex] = noteData;
+      } else {
+        S.notes.push(noteData);
+      }
+      
+      localStorage.setItem('notes', JSON.stringify(S.notes));
+      closeEditor();
+      renderNotes();
+    }
+
+    function closeEditor() {
+      $('scr-editor').classList.add('hidden');
+      S.currentNoteId = null;
+    }
+
+    function showDeleteModal(id) {
+      S.deleteNoteId = id;
+      $('modal-delete').classList.remove('hidden');
+    }
+
+    function deleteNote() {
+      S.notes = S.notes.filter(function(n) { return n.id !== S.deleteNoteId; });
+      localStorage.setItem('notes', JSON.stringify(S.notes));
+      hideDeleteModal();
+      renderNotes();
+    }
+
+    function hideDeleteModal() {
+      $('modal-delete').classList.add('hidden');
+      S.deleteNoteId = null;
+    }
+
+    function toggleTheme() {
+      S.theme = S.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', S.theme);
+      document.documentElement.className = S.theme;
+    }
+
+    $('btn-add').onclick = createNote;
+    $('btn-back').onclick = closeEditor;
+    $('btn-save').onclick = saveNote;
+    $('btn-theme').onclick = toggleTheme;
+    $('btn-confirm-delete').onclick = deleteNote;
+    $('btn-cancel-delete').onclick = hideDeleteModal;
+    
+    $('modal-delete').onclick = function(e) { 
+      if (e.target === $('modal-delete')) hideDeleteModal(); 
+    };
+
+    document.documentElement.className = S.theme;
+    renderNotes();
+  </script>
+</body>
+</html>
