@@ -48,6 +48,8 @@
     html.dark .modal-btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
     html.dark .modal-btn-danger { background: rgba(255,59,48,0.8); color: #fff; }
     html.dark .accent-text { color: #ffcc00; }
+    html.dark .editor-bg { background: #000; }
+    html.dark .editor-toolbar { background: rgba(28,28,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.1); }
 
     html.light { 
       background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 50%, #fafafa 100%); 
@@ -69,6 +71,8 @@
     html.light .modal-btn-secondary { background: rgba(0,0,0,0.1); color: #000; }
     html.light .modal-btn-danger { background: rgba(255,59,48,0.8); color: #fff; }
     html.light .accent-text { color: #e6b800; }
+    html.light .editor-bg { background: #fff; }
+    html.light .editor-toolbar { background: rgba(255,255,255,0.95); border-bottom: 1px solid rgba(0,0,0,0.1); }
 
     .hidden { display: none !important; }
 
@@ -100,18 +104,107 @@
     .empty-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
     .empty-subtitle { font-size: 14px; opacity: 0.6; }
 
-    .editor-screen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; flex-direction: column; }
-    .editor-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; }
-    .back-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; cursor: pointer; transition: all var(--anim-speed); }
-    .back-btn:hover { transform: scale(1.1); }
-    .save-btn { padding: 10px 20px; border-radius: var(--radius-pill); font-size: 16px; font-weight: 600; cursor: pointer; transition: all var(--anim-speed); border: none; }
-    .save-btn:hover { transform: translateY(-2px); }
+    /* Editor Screen - Full Page Transition */
+    .editor-screen { 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      right: 0; 
+      bottom: 0; 
+      z-index: 100; 
+      display: flex; 
+      flex-direction: column;
+      background: transparent;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+    .editor-screen.active {
+      transform: translateX(0);
+    }
     
-    .editor-content { flex: 1; padding: 0 24px 24px; display: flex; flex-direction: column; }
-    .note-input-title { width: 100%; padding: 16px 0; border: none; outline: none; font-size: 28px; font-weight: 700; background: transparent; font-family: inherit; margin-bottom: 8px; }
-    .note-input-body { flex: 1; width: 100%; padding: 16px 0; border: none; outline: none; font-size: 16px; line-height: 1.6; background: transparent; font-family: inherit; resize: none; }
+    .editor-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: -1;
+    }
 
-    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .editor-toolbar { 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+      padding: 16px 20px;
+      position: relative;
+      z-index: 10;
+    }
+    
+    .toolbar-btn { 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      width: 40px; 
+      height: 40px; 
+      border-radius: 20px; 
+      cursor: pointer; 
+      transition: all var(--anim-speed);
+      border: none;
+      background: transparent;
+    }
+    .toolbar-btn:hover { transform: scale(1.1); }
+    .toolbar-btn:active { transform: scale(0.95); }
+    
+    .toolbar-title {
+      font-size: 17px;
+      font-weight: 600;
+      flex: 1;
+      text-align: center;
+    }
+
+    .editor-content { 
+      flex: 1; 
+      padding: 0 24px 24px; 
+      display: flex; 
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+      z-index: 5;
+    }
+    
+    .note-input-title { 
+      width: 100%; 
+      padding: 20px 0 8px; 
+      border: none; 
+      outline: none; 
+      font-size: 24px; 
+      font-weight: 700; 
+      background: transparent; 
+      font-family: inherit;
+      color: inherit;
+    }
+    .note-input-title::placeholder {
+      opacity: 0.4;
+    }
+    
+    .note-input-body { 
+      flex: 1; 
+      width: 100%; 
+      padding: 8px 0; 
+      border: none; 
+      outline: none; 
+      font-size: 17px; 
+      line-height: 1.6; 
+      background: transparent; 
+      font-family: inherit; 
+      resize: none;
+      color: inherit;
+    }
+    .note-input-body::placeholder {
+      opacity: 0.4;
+    }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 200; }
     .modal-content { border-radius: 24px; padding: 32px; text-align: center; width: 85%; max-width: 320px; }
     .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.3px; }
     .modal-subtitle { font-size: 14px; opacity: 0.7; margin-bottom: 24px; line-height: 1.4; }
@@ -162,14 +255,21 @@
       </div>
     </div>
 
-    <div class="editor-screen hidden" id="scr-editor">
-      <div class="editor-header glass">
-        <div class="back-btn" id="btn-back">
+    <!-- Full Screen Editor -->
+    <div class="editor-screen" id="scr-editor">
+      <div class="editor-bg"></div>
+      <div class="editor-toolbar editor-toolbar">
+        <button class="toolbar-btn" id="btn-back">
           <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
-            <path d="M15 18l-6-6 6-6" class="icon-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 18l-6-6 6-6" class="icon-stroke" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-        </div>
-        <button class="save-btn glass-btn-primary" id="btn-save">Сохранить</button>
+        </button>
+        <div class="toolbar-title">Заметка</div>
+        <button class="toolbar-btn" id="btn-save">
+          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none">
+            <polyline points="20 6 9 17 4 12" class="icon-stroke" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </div>
       <div class="editor-content">
         <input type="text" class="note-input-title" id="inp-title" placeholder="Заголовок">
@@ -276,14 +376,21 @@
       S.currentNoteId = id;
       $('inp-title').value = note.title;
       $('inp-body').value = note.body;
-      $('scr-editor').classList.remove('hidden');
+      openEditor();
     }
 
     function createNote() {
       S.currentNoteId = generateId();
       $('inp-title').value = '';
       $('inp-body').value = '';
-      $('scr-editor').classList.remove('hidden');
+      openEditor();
+    }
+
+    function openEditor() {
+      $('scr-editor').classList.add('active');
+      setTimeout(function() {
+        $('inp-title').focus();
+      }, 100);
     }
 
     function saveNote() {
@@ -316,8 +423,10 @@
     }
 
     function closeEditor() {
-      $('scr-editor').classList.add('hidden');
-      S.currentNoteId = null;
+      $('scr-editor').classList.remove('active');
+      setTimeout(function() {
+        S.currentNoteId = null;
+      }, 350);
     }
 
     function showDeleteModal(id) {
@@ -352,6 +461,21 @@
     
     $('modal-delete').onclick = function(e) { 
       if (e.target === $('modal-delete')) hideDeleteModal(); 
+    };
+
+    // Auto-save on input
+    $('inp-title').oninput = function() {
+      if (S.currentNoteId) {
+        clearTimeout(this.saveTimer);
+        this.saveTimer = setTimeout(saveNote, 500);
+      }
+    };
+    
+    $('inp-body').oninput = function() {
+      if (S.currentNoteId) {
+        clearTimeout(this.saveTimer);
+        this.saveTimer = setTimeout(saveNote, 500);
+      }
     };
 
     document.documentElement.className = S.theme;
